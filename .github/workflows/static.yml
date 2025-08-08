@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Joshua's Food Journey — Restaurants & Recommendations</title>
+  <meta name="description" content="A showcase of restaurants visited, reviews, and food recommendations by Joshua Jonathan Menezes." />
+  <style>
+    :root{--bg:#fffaf5;--text:#2e2e2e;--accent:#e76f51;--muted:#777;--maxw:1200px;}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;}
+    a{text-decoration:none;color:var(--accent)}
+    header{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.05);position:sticky;top:0;z-index:1000;}
+    .nav{max-width:var(--maxw);margin:auto;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;}
+    nav a{margin-left:20px;font-weight:500;color:var(--text)}
+    nav a:hover{color:var(--accent)}
+    .hero{background:url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1600&q=80') center/cover;height:60vh;display:flex;align-items:center;justify-content:center;color:white;text-align:center;}
+    .hero h1{font-size:40px;background:rgba(0,0,0,0.5);padding:20px;border-radius:8px;}
+    .wrap{max-width:var(--maxw);margin:auto;padding:40px 20px;}
+    h2{margin-bottom:16px;color:var(--accent)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;}
+    .card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.05);display:flex;flex-direction:column;}
+    .card img{width:100%;height:180px;object-fit:cover;cursor:pointer;transition:transform 0.3s ease;}
+    .card img:hover{transform:scale(1.05);}
+    .card-body{padding:16px;flex:1;display:flex;flex-direction:column;}
+    .card-body h3{margin-bottom:8px;}
+    .rating{color:#ffb703;font-size:18px;}
+    label{font-weight:600;margin-right:10px;}
+    select{padding:6px 12px;border-radius:6px;border:1px solid #ccc;margin-bottom:20px;}
+    footer{text-align:center;padding:20px;color:var(--muted);margin-top:40px;}
+    /* Lightbox */
+    .lightbox{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:none;align-items:center;justify-content:center;z-index:9999;}
+    .lightbox img{max-width:90%;max-height:80%;border-radius:8px;}
+    .lightbox:target{display:flex;}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div style="font-weight:700;color:var(--accent);font-size:20px">Joshua's Food Journey</div>
+      <nav>
+        <a href="#restaurants">Restaurants</a>
+        <a href="#recommendations">Recommendations</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Exploring one plate at a time</h1>
+  </section>
+
+  <section id="restaurants" class="wrap">
+    <h2>Restaurants I've Visited</h2>
+
+    <label for="cuisineFilter">Filter by cuisine:</label>
+    <select id="cuisineFilter" onchange="filterRestaurants()">
+      <option value="all">All</option>
+    </select>
+
+    <div id="restaurantGrid" class="grid">
+      <p>Loading restaurants...</p>
+    </div>
+  </section>
+
+  <section id="recommendations" class="wrap">
+    <h2>Top Recommendations</h2>
+    <div class="grid">
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80" alt="Italian Bistro" />
+        <div class="card-body">
+          <h3>Italian Bistro</h3>
+          <p>Best pasta in the city with homemade sauces that taste like Italy.</p>
+        </div>
+      </div>
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1498654896293-37aacf113fd9?auto=format&fit=crop&w=800&q=80" alt="Vegan Delight" />
+        <div class="card-body">
+          <h3>Vegan Delight</h3>
+          <p>Plant-based creations so flavorful you won’t miss the meat.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="wrap">
+    <h2>Contact Me</h2>
+    <p>Got a restaurant suggestion or want to collaborate? Drop me a message.</p>
+    <form onsubmit="handleSubmit(event)">
+      <input type="text" id="name" placeholder="Your name" required style="margin-bottom:10px;width:100%;padding:10px;border:1px solid #ccc;border-radius:6px" />
+      <input type="email" id="email" placeholder="Email" required style="margin-bottom:10px;width:100%;padding:10px;border:1px solid #ccc;border-radius:6px" />
+      <textarea id="message" rows="5" placeholder="Message" required style="margin-bottom:10px;width:100%;padding:10px;border:1px solid #ccc;border-radius:6px"></textarea>
+      <button type="submit" style="padding:10px 16px;background:var(--accent);color:white;border:none;border-radius:6px;font-weight:600">Send</button>
+    </form>
+    <p id="status" style="margin-top:8px;color:var(--muted)"></p>
+  </section>
+
+  <footer>
+    © <span id="year"></span> Joshua Jonathan Menezes — All rights reserved.
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    function handleSubmit(e){
+      e.preventDefault();
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const message = document.getElementById('message').value;
+      const subject = encodeURIComponent('Restaurant Website Contact from '+name);
+      const body = encodeURIComponent(message+'\n\n---\n'+name+'\n'+email);
+      window.location.href = `mailto:joshuamenezes99@gmail.com?subject=${subject}&body=${body}`;
+      document.getElementById('status').textContent = 'Opening your email client…';
+    }
+
+    // Google Sheet CSV URL - replace this with your published CSV URL
+    const sheetCSVUrl = 'YOUR_GOOGLE_SHEET_CSV_URL';
+
+    let restaurantsData = [];
+
+    async function fetchRestaurants() {
+      const res = await fetch(sheetCSVUrl);
+      const text = await res.text();
+      const rows = text.trim().split('\n');
+      const headers = rows.shift().split(',');
+
+      restaurantsData = rows.map(row => {
+        const cols = row.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+        return headers.reduce((obj, header, i) => {
+          obj[header.trim()] = cols[i]?.replace(/^"|"$/g, '').trim() || '';
+          return obj;
+        }, {});
+      });
+
+      populateCuisineFilter();
+      displayRestaurants(restaurantsData);
+    }
+
+    function populateCuisineFilter() {
+      const cuisines = [...new Set(restaurantsData.map(r => r.Cuisine))].sort();
+      const filter = document.getElementById('cuisineFilter');
+      cuisines.forEach(cuisine => {
+        const option = document.createElement('option');
+        option.value = cuisine;
+        option.textContent = cuisine;
+        filter.appendChild(option);
+      });
+    }
+
+    function displayRestaurants(restaurants) {
+      const grid = document.getElementById('restaurantGrid');
+      grid.innerHTML = '';
+      if(restaurants.length === 0){
+        grid.innerHTML = '<p>No restaurants found.</p>';
+        return;
+      }
+      restaurants.forEach(r => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        const safeId = r.Name.replace(/\s+/g, '');
+        card.innerHTML = `
+          <a href="#img-${safeId}"><img src="${r['Image URL']}" alt="${r.Name}" /></a>
+          <div class="card-body">
+            <h3>${r.Name}</h3>
+            <div class="rating">${'⭐'.repeat(parseInt(r.Rating) || 0)}</div>
+            <p>${r.Notes}</p>
+          </div>
+        `;
+        grid.appendChild(card);
+
+        if(!document.getElementById(`img-${safeId}`)){
+          const lightbox = document.createElement('div');
+          lightbox.id = `img-${safeId}`;
+          lightbox.className = 'lightbox';
+          lightbox.onclick = () => location.href = '#restaurants';
+          lightbox.innerHTML = `<img src="${r['Image URL']}" alt="${r.Name}"/>`;
+          document.body.appendChild(lightbox);
+        }
+      });
+    }
+
+    function filterRestaurants() {
+      const filter = document.getElementById('cuisineFilter').value;
+      if(filter === 'all'){
+        displayRestaurants(restaurantsData);
+      } else {
+        displayRestaurants(restaurantsData.filter(r => r.Cuisine === filter));
+      }
+    }
+
+    fetchRestaurants();
+  </script>
+</body>
+</html>
+# Simple workflow for deploying static content to GitHub Pages
+name: Deploy static content to Pages
+
+on:
+  # Runs on pushes targeting the default branch
+  push:
+    branches: ["main"]
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
+# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  # Single deploy job since we're just deploying
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # Upload entire repository
+          path: '.'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
